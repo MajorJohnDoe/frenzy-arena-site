@@ -707,6 +707,7 @@
     <nav class="site-nav" aria-label="Sections">
       <a href="#current-stage">TOP</a>
       <a href="#timeline">TIMELINE</a>
+      <a href="#rust-track">RUST TRACK</a>
       <a href="#captures">CAPTURES</a>
       <a href="#assets">ASSETS</a>
     </nav>
@@ -727,6 +728,19 @@
         <div id="score-chart"></div>
       </details>
       <div class="timeline-list" id="timeline"></div>
+    </section>
+
+    <section class="timeline" id="rust-track">
+      <h2 class="section-title">
+        RUST TRACK — ENGINE PROGRESS <span class="section-note" id="rust-percent"></span>
+      </h2>
+      <div class="score-block">
+        <div id="rust-progress"></div>
+        <p class="stage-note">
+          Rust thinks, three.js shows during development (Workflow V2 §8.6). Phases R0–R4 move from
+          planned to done as crates land; this panel is generated at publish time.
+        </p>
+      </div>
     </section>
 
     <main class="layout">
@@ -1142,6 +1156,27 @@
         }
       };
 
+      const renderRust = (rust) => {
+        const host = document.getElementById('rust-progress');
+        const label = document.getElementById('rust-percent');
+        if (!host || !rust || !Array.isArray(rust.phases)) return;
+        label.textContent = `${rust.percent ?? 0}%`;
+        host.replaceChildren();
+        for (const phase of rust.phases) {
+          const row = el('div', 'score-row');
+          const track = el('div', 'score-track');
+          const fill = el('div', 'score-fill');
+          fill.style.width = phase.status === 'done' ? '100%' : '0%';
+          track.append(fill);
+          row.append(
+            el('span', '', `${phase.id} ${phase.name}`),
+            track,
+            el('span', 'score-value', phase.status.toUpperCase()),
+          );
+          host.append(row);
+        }
+      };
+
       const renderScoreChart = (versions) => {
         scoreChart.replaceChildren();
         const scored = versions.filter(
@@ -1181,6 +1216,7 @@
           renderCaptures(data.captures);
           renderAssets(data.assets);
           renderScoreChart(versions);
+          renderRust(data.rust);
 
           if (data.liveUrl) {
             liveLink.href = data.liveUrl;
